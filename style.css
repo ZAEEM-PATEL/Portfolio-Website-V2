@@ -555,95 +555,199 @@ h1, h2, h3 {
 }
 .js .skill-card.shown .pills li:hover { transform: translateY(-2px); transition-delay: 0s; }
 
-/* Education: one card per qualification, matching the skill cards */
-.edu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
-}
-
-.edu-card {
-  position: relative;
-  padding: 28px;
-  border-radius: var(--radius-l);
-  background: var(--ink-2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.edu-card:hover {
-  transform: translateY(-4px);
-  border-color: #bfdbfe;
-  box-shadow: 0 18px 40px rgba(37, 99, 235, 0.12);
-}
-
-.edu-icon {
+/* Education: the degree as a diploma, with a seal that stamps in */
+.visually-hidden {
   position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 84px;
-  height: 84px;
-  pointer-events: none;
-  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-.edu-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--primary-blue);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.28;
-  transition: opacity 0.3s ease;
+.diploma-stage {
+  max-width: 820px;
+  margin: 0 auto;
+  perspective: 1400px;
 }
 
-.edu-card:hover .edu-icon { transform: rotate(-8deg) scale(1.06); }
-.edu-card:hover .edu-icon svg { opacity: 0.6; }
+.diploma-tilt {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.4s ease;
+}
 
-.edu-years {
-  margin: 0 0 14px;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--primary-blue);
+.diploma {
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #ffffff 0%, #f7f9fd 100%);
+  border-radius: 6px;
+  padding: 14px;
+  box-shadow:
+    0 1px 0 rgba(30, 64, 175, 0.06),
+    0 24px 60px rgba(30, 64, 175, 0.14);
+  transform-origin: top center;
+}
+
+.diploma-frame {
+  border: 2px solid var(--primary-blue);
+  outline: 1px solid rgba(59, 130, 246, 0.45);
+  outline-offset: -8px;
+  padding: clamp(36px, 6vw, 64px) clamp(20px, 5vw, 56px);
+  text-align: center;
+  position: relative;
+}
+
+.diploma-frame::before,
+.diploma-frame::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--primary-blue);
+}
+.diploma-frame::before { top: 16px; left: 16px; border-right: 0; border-bottom: 0; }
+.diploma-frame::after { bottom: 16px; right: 16px; border-left: 0; border-top: 0; }
+
+.diploma p { margin: 0; }
+
+.dip-school {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  color: var(--dark-blue);
+  letter-spacing: 0.02em;
+}
+
+.dip-small {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--muted);
+  margin-top: 18px !important;
+}
+
+.dip-name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  color: var(--text);
+  margin-top: 4px !important;
+  line-height: 1.1;
+}
+
+.dip-degree {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--dark-blue);
+  margin: 6px auto 0;
+  max-width: 20ch;
+}
+
+.dip-degree .w { display: inline-block; white-space: nowrap; }
+
+.dip-years {
+  margin-top: 22px !important;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
 
-.edu-card h3 {
-  font-size: 1.3rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  padding-right: 96px;
+.seal {
+  position: absolute;
+  right: clamp(-28px, -2vw, -12px);
+  bottom: clamp(-36px, -3vw, -20px);
+  width: clamp(96px, 14vw, 132px);
+  aspect-ratio: 1;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 10px 18px rgba(161, 98, 7, 0.35));
+  transform-style: preserve-3d;
 }
 
-.edu-school { color: var(--muted); margin: 8px 0 0; }
+.seal svg { width: 100%; height: 100%; display: block; }
 
-.edu-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 18px 0 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid #bfdbfe;
-  color: var(--dark-blue);
-  font-size: 0.9rem;
-  font-weight: 500;
+.seal-text {
+  font: 700 8.2px var(--body);
+  letter-spacing: 0.06em;
+  fill: #fff7d6;
 }
 
-.edu-badge svg {
-  width: 16px;
-  height: 16px;
-  fill: #f59e0b;
-  stroke: none;
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  pointer-events: none;
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 34%, transparent 35%);
+  mask: radial-gradient(circle at 50% 50%, #000 34%, transparent 35%);
+}
+
+.matric {
+  margin: 56px 0 0;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.matric strong { color: var(--text); font-weight: 600; }
+
+/* Animation, played once when the diploma scrolls into view */
+.js .diploma { opacity: 0; transform: rotateX(-78deg); }
+.js .diploma-stage.shown .diploma {
+  animation: dip-unfold 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+}
+
+.js .dip-degree .ch { display: inline-block; opacity: 0; transform: translateY(0.25em); }
+.js .diploma-stage.shown .dip-degree .ch {
+  animation: dip-write 0.35s ease forwards;
+  animation-delay: calc(0.75s + var(--i) * 28ms);
+}
+
+.js .dip-school,
+.js .dip-small,
+.js .dip-name,
+.js .dip-years { opacity: 0; }
+.js .diploma-stage.shown .dip-school,
+.js .diploma-stage.shown .dip-small,
+.js .diploma-stage.shown .dip-name { animation: dip-fade 0.6s ease 0.5s forwards; }
+.js .diploma-stage.shown .dip-years { animation: dip-fade 0.6s ease 2.2s forwards; }
+
+.js .seal { opacity: 0; transform: scale(2.4) rotate(-40deg); }
+.js .diploma-stage.shown .seal { animation: dip-stamp 0.55s cubic-bezier(0.3, 0, 0.4, 1) 2.4s forwards; }
+.js .diploma-stage.shown .seal::after { animation: dip-shine 0.9s ease 3.1s forwards; }
+.js .diploma-stage.shown .diploma-tilt { animation: dip-thud 0.35s ease 2.72s; }
+
+.js .matric { opacity: 0; transform: translateY(10px); transition: opacity 0.6s ease 3.2s, transform 0.6s ease 3.2s; }
+.js .diploma-stage.shown .matric { opacity: 1; transform: none; }
+
+@keyframes dip-unfold {
+  0% { opacity: 0; transform: rotateX(-78deg); }
+  40% { opacity: 1; }
+  100% { opacity: 1; transform: rotateX(0); }
+}
+@keyframes dip-write { to { opacity: 1; transform: none; } }
+@keyframes dip-fade { to { opacity: 1; } }
+@keyframes dip-stamp {
+  0% { opacity: 0; transform: scale(2.4) rotate(-40deg); }
+  60% { opacity: 1; transform: scale(0.9) rotate(-10deg); }
+  80% { transform: scale(1.05) rotate(-13deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-12deg); }
+}
+@keyframes dip-shine { to { background-position: 0% 0; } }
+@keyframes dip-thud {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -3px 2px; }
+  50% { translate: 3px -1px; }
+  75% { translate: -1px 1px; }
 }
 
 /* Contact */
@@ -771,11 +875,11 @@ h1, h2, h3 {
   .role-body::before { left: 0; top: 6px; }
   .role ul { padding-left: 18px; }
 
-  .edu { grid-template-columns: 1fr; gap: 18px; }
-  .edu-card { padding: 24px 20px; }
-  .edu-icon { width: 60px; height: 60px; top: 18px; right: 16px; }
-  .edu-card h3 { padding-right: 0; }
-  .edu-years { padding-right: 64px; }
+  .diploma { padding: 8px; }
+  .diploma-frame { outline-offset: -6px; padding-bottom: 56px; }
+  .diploma-frame::before, .diploma-frame::after { width: 18px; height: 18px; }
+  .seal { right: -6px; bottom: -34px; }
+  .matric { margin-top: 64px; }
   .skill-cards { grid-template-columns: 1fr; gap: 18px; }
   .skill-card { padding: 24px 20px; }
   .skill-icon { width: 60px; height: 60px; top: 18px; right: 16px; }
@@ -789,6 +893,9 @@ h1, h2, h3 {
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .js .diploma, .js .dip-degree .ch, .js .dip-school, .js .dip-small,
+  .js .dip-name, .js .dip-years, .js .matric { opacity: 1 !important; transform: none !important; }
+  .js .seal { opacity: 1 !important; transform: rotate(-12deg) !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
