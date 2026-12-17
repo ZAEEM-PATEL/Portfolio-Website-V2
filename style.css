@@ -373,12 +373,69 @@ h1, h2, h3 {
   place-items: center;
 }
 
-.about-avatar {
-  width: min(100%, 340px);
-  aspect-ratio: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+/* 2D avatar: waves, follows the cursor with his eyes, and has an AI helper robot */
+.avatar2d {
+  position: relative;
+  width: min(100%, 320px);
 }
+
+.av-svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+#av-waveArm { transform-box: view-box; transform-origin: 160px 196px; }
+#av-head { transform-box: view-box; transform-origin: 200px 150px; transition: transform 0.25s ease-out; }
+#av-pupils { transition: transform 0.12s ease-out; }
+#av-bot { transform-box: view-box; transform-origin: 318px 106px; cursor: pointer; }
+#av-botEyes { transform-box: view-box; transform-origin: 318px 105px; transition: transform 0.12s ease-out; }
+
+.avatar2d.waving #av-waveArm { animation: av-wave 1.4s ease-in-out; }
+.avatar2d.animated #av-bot { animation: av-float 3.2s ease-in-out infinite; }
+.avatar2d.animated #av-botEyes { animation: av-blink 4.5s infinite; }
+.avatar2d.bot-spin #av-bot { animation: av-spin 0.8s cubic-bezier(0.3, 1.4, 0.5, 1); }
+
+@keyframes av-wave {
+  0%, 100% { transform: rotate(0deg); }
+  15% { transform: rotate(-16deg); }
+  30% { transform: rotate(10deg); }
+  45% { transform: rotate(-14deg); }
+  60% { transform: rotate(8deg); }
+  75% { transform: rotate(-6deg); }
+}
+@keyframes av-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes av-blink {
+  0%, 92%, 100% { scale: 1 1; }
+  95% { scale: 1 0.1; }
+}
+@keyframes av-spin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(200deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.bot-bubble {
+  position: absolute;
+  right: -8%;
+  top: -4%;
+  max-width: 190px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.15);
+  color: var(--dark-blue);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transform-origin: bottom left;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+.bot-bubble.show { opacity: 1; transform: none; }
 
 .portrait::after {
   content: "";
@@ -850,7 +907,8 @@ h1, h2, h3 {
   .about-side { display: contents; }
   .portrait { max-width: 360px; order: -1; }
   .avatar-spot { min-height: 0; }
-  .about-avatar { width: 240px; }
+  .avatar2d { width: 240px; }
+  .bot-bubble { right: -20px; max-width: 170px; }
 
   .timeline::before,
   .timeline::after { left: 6px; }

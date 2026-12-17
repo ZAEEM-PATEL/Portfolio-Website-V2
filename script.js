@@ -81,18 +81,70 @@
     }
   }
 
-  /* ---------- 3D Zaeem beside the About photo ----------
-     The 3D library is large, so it only loads when the About section is about to come into view. */
-  const aboutAvatar = document.querySelector('.about-avatar');
-  if (aboutAvatar && 'IntersectionObserver' in window) {
-    const lio = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      lio.disconnect();
-      import('./3d/about-avatar.js?v=20261217-8')
-        .then((m) => m.startAboutAvatar(aboutAvatar, { still: reduceMotion }))
-        .catch(() => aboutAvatar.remove());
-    }, { rootMargin: '400px 0px' });
-    lio.observe(aboutAvatar);
+  /* ---------- 2D avatar in the About section ---------- */
+  const av = document.querySelector('.avatar2d');
+  if (av) {
+    const pupils = av.querySelector('#av-pupils');
+    const botEyes = av.querySelector('#av-botEyes');
+    const head = av.querySelector('#av-head');
+    const bot = av.querySelector('#av-bot');
+    const bubble = av.querySelector('.bot-bubble');
+    const lines = [
+      "Hi! I'm Zaeem's AI assistant.",
+      'He builds systems where AI agents work alongside people.',
+      'Ask him about full-stack and AI work. His email is below!'
+    ];
+    let line = 0, bubbleTimer;
+
+    const wave = () => {
+      if (reduceMotion) return;
+      av.classList.remove('waving');
+      void av.offsetWidth; // restart the animation
+      av.classList.add('waving');
+    };
+    av.querySelector('#av-waveArm').addEventListener('animationend', () => av.classList.remove('waving'));
+
+    if (!reduceMotion) {
+      av.classList.add('animated');
+      // wave once when the About section comes into view
+      new IntersectionObserver(([entry], obs) => {
+        if (entry.isIntersecting) { setTimeout(wave, 300); obs.disconnect(); }
+      }, { threshold: 0.5 }).observe(av);
+      // and again when hovered
+      head.addEventListener('pointerenter', wave);
+      av.querySelector('#av-waveArm').addEventListener('pointerenter', wave);
+
+      // eyes (and a little head tilt) follow the cursor
+      let raf = 0;
+      window.addEventListener('pointermove', (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = av.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          const fx = (e.clientX - (r.left + r.width * 0.5)) / window.innerWidth;
+          const fy = (e.clientY - (r.top + r.height * 0.25)) / window.innerHeight;
+          const x = Math.max(-1, Math.min(1, fx * 2.5)), y = Math.max(-1, Math.min(1, fy * 2.5));
+          pupils.style.transform = `translate(${(x * 3).toFixed(2)}px, ${(y * 2.4).toFixed(2)}px)`;
+          botEyes.style.transform = `translate(${(x * 3).toFixed(2)}px, ${(y * 2).toFixed(2)}px)`;
+          head.style.transform = `rotate(${(x * 4).toFixed(2)}deg)`;
+        });
+      }, { passive: true });
+    }
+
+    // clicking the robot: it spins and says something
+    bot.addEventListener('click', () => {
+      if (!reduceMotion) {
+        av.classList.remove('bot-spin');
+        void av.offsetWidth;
+        av.classList.add('bot-spin');
+      }
+      bubble.textContent = lines[line++ % lines.length];
+      bubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3200);
+    });
+    bot.addEventListener('animationend', (e) => { if (e.animationName === 'av-spin') av.classList.remove('bot-spin'); });
   }
 
   /* ---------- Hero: name built from particles ---------- */
