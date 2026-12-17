@@ -68,39 +68,16 @@
     skillCards.forEach((card) => card.classList.add('shown'));
   }
 
-  /* ---------- Education: diploma ---------- */
-  const dipStage = document.querySelector('.diploma-stage');
-  if (dipStage) {
-    // Split the degree title into letters (kept inside words) so it can write itself in
-    const degree = dipStage.querySelector('.dip-degree');
-    let n = 0;
-    degree.innerHTML = degree.textContent.trim().split(' ').map((word) =>
-      '<span class="w">' + [...word].map((c) => `<span class="ch" style="--i:${n++}">${c}</span>`).join('') + '</span>'
-    ).join(' ');
-
+  /* ---------- Education: journey bar ---------- */
+  const journey = document.querySelector('.journey');
+  if (journey) {
     if ('IntersectionObserver' in window && !reduceMotion) {
-      const dio = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) { dipStage.classList.add('shown'); dio.disconnect(); }
-      }, { threshold: 0.35 });
-      dio.observe(dipStage);
+      const jio = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) { journey.classList.add('shown'); jio.disconnect(); }
+      }, { threshold: 0.4 });
+      jio.observe(journey);
     } else {
-      dipStage.classList.add('shown');
-    }
-
-    // Gentle 3D tilt that follows the cursor, desktop only
-    const tilt = dipStage.querySelector('.diploma-tilt');
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
-      tilt.addEventListener('pointermove', (e) => {
-        const r = tilt.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        tilt.style.setProperty('--ry', (x * 8).toFixed(2) + 'deg');
-        tilt.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg');
-      });
-      tilt.addEventListener('pointerleave', () => {
-        tilt.style.setProperty('--ry', '0deg');
-        tilt.style.setProperty('--rx', '0deg');
-      });
+      journey.classList.add('shown');
     }
   }
 
