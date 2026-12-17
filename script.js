@@ -81,60 +81,6 @@
     }
   }
 
-  /* ---------- 3D-style portrait in the About section ---------- */
-  const ap = document.querySelector('.avatar3d-portrait');
-  if (ap) {
-    const tilt = ap.querySelector('.ap-tilt');
-    const bot = ap.querySelector('.ap-bot');
-    const bubble = ap.querySelector('.bot-bubble');
-    const lines = [
-      "Hi! I'm Zaeem's AI assistant.",
-      'He builds systems where AI agents work alongside people.',
-      'Ask him about full-stack and AI work. His email is below!'
-    ];
-    let line = 0, bubbleTimer;
-
-    if ('IntersectionObserver' in window && !reduceMotion) {
-      new IntersectionObserver(([entry], obs) => {
-        if (entry.isIntersecting) { ap.classList.add('shown'); obs.disconnect(); }
-      }, { threshold: 0.3 }).observe(ap);
-    } else {
-      ap.classList.add('shown');
-    }
-
-    if (!reduceMotion) {
-      ap.classList.add('animated');
-      // tilt gently towards the cursor
-      let raf = 0;
-      window.addEventListener('pointermove', (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const r = ap.getBoundingClientRect();
-          if (r.bottom < 0 || r.top > window.innerHeight) return;
-          const x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2)));
-          const y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2)));
-          tilt.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg');
-          tilt.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
-        });
-      }, { passive: true });
-    }
-
-    // the robot spins and says something when clicked
-    bot.addEventListener('click', () => {
-      if (!reduceMotion) {
-        ap.classList.remove('bot-spin');
-        void ap.offsetWidth;
-        ap.classList.add('bot-spin');
-      }
-      bubble.textContent = lines[line++ % lines.length];
-      bubble.classList.add('show');
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3200);
-    });
-    bot.addEventListener('animationend', (e) => { if (e.animationName === 'av-spin') ap.classList.remove('bot-spin'); });
-  }
-
   /* ---------- Hero: name built from particles ---------- */
   const hero = document.querySelector('.hero');
   const stage = document.querySelector('.name-stage');
