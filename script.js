@@ -81,6 +81,113 @@
     }
   }
 
+  /* ---------- Background: drifting AI network ---------- */
+  const net = document.querySelector('.net-bg');
+  const nctx = net && net.getContext && net.getContext('2d');
+  if (nctx) {
+    const heroEl = document.querySelector('.hero');
+    const mouse = { x: -9999, y: -9999, on: false };
+    let nodes = [];
+    let nw = 0, nh = 0, ndpr = 1, netRunning = true;
+    const LINK = 135;
+    const REACH = 180;
+
+    const sizeNet = () => {
+      ndpr = Math.min(window.devicePixelRatio || 1, 2);
+      nw = window.innerWidth;
+      nh = window.innerHeight;
+      net.width = nw * ndpr;
+      net.height = nh * ndpr;
+      nctx.setTransform(ndpr, 0, 0, ndpr, 0, 0);
+      const target = Math.round(Math.min(nw < 720 ? 42 : 95, (nw * nh) / 13000));
+      while (nodes.length < target) {
+        const speed = 0.12 + Math.random() * 0.2;
+        const angle = Math.random() * Math.PI * 2;
+        nodes.push({
+          x: Math.random() * nw,
+          y: Math.random() * nh,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.2 + Math.random() * 1.3
+        });
+      }
+      nodes.length = target;
+    };
+
+    const drawNet = (move) => {
+      nctx.clearRect(0, 0, nw, nh);
+      for (const n of nodes) {
+        if (move) {
+          // Drift, with a gentle pull towards the cursor
+          if (mouse.on) {
+            const dx = mouse.x - n.x, dy = mouse.y - n.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < REACH * REACH && d2 > 400) { n.x += dx * 0.0025; n.y += dy * 0.0025; }
+          }
+          n.x += n.vx; n.y += n.vy;
+          if (n.x < -20) n.x = nw + 20; else if (n.x > nw + 20) n.x = -20;
+          if (n.y < -20) n.y = nh + 20; else if (n.y > nh + 20) n.y = -20;
+        }
+      }
+      nctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < LINK * LINK) {
+            const alpha = (1 - Math.sqrt(d2) / LINK) * 0.22;
+            nctx.strokeStyle = `rgba(59,130,246,${alpha.toFixed(3)})`;
+            nctx.beginPath(); nctx.moveTo(a.x, a.y); nctx.lineTo(b.x, b.y); nctx.stroke();
+          }
+        }
+        if (mouse.on) {
+          const dx = a.x - mouse.x, dy = a.y - mouse.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < REACH * REACH) {
+            const alpha = (1 - Math.sqrt(d2) / REACH) * 0.4;
+            nctx.strokeStyle = `rgba(37,99,235,${alpha.toFixed(3)})`;
+            nctx.beginPath(); nctx.moveTo(a.x, a.y); nctx.lineTo(mouse.x, mouse.y); nctx.stroke();
+          }
+        }
+      }
+      nctx.fillStyle = 'rgba(59,130,246,0.45)';
+      nctx.beginPath();
+      for (const n of nodes) { nctx.moveTo(n.x + n.r, n.y); nctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); }
+      nctx.fill();
+    };
+
+    const netTick = () => {
+      if (!netRunning) return;
+      // Skip work while the blue hero still fills the whole screen
+      const heroCovers = heroEl && heroEl.getBoundingClientRect().bottom >= nh;
+      if (!heroCovers) drawNet(true);
+      requestAnimationFrame(netTick);
+    };
+
+    sizeNet();
+    if (reduceMotion) {
+      drawNet(false);
+    } else {
+      window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
+      window.addEventListener('pointerdown', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; }, { passive: true });
+      window.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') mouse.on = false; }, { passive: true });
+      document.addEventListener('pointerleave', () => { mouse.on = false; });
+      document.addEventListener('visibilitychange', () => {
+        netRunning = !document.hidden;
+        if (netRunning) requestAnimationFrame(netTick);
+      });
+      requestAnimationFrame(netTick);
+    }
+
+    let netResize;
+    window.addEventListener('resize', () => {
+      clearTimeout(netResize);
+      netResize = setTimeout(() => { sizeNet(); if (reduceMotion) drawNet(false); }, 150);
+    });
+  }
+
   /* ---------- Hero: name built from particles ---------- */
   const hero = document.querySelector('.hero');
   const stage = document.querySelector('.name-stage');
