@@ -81,19 +81,18 @@
     }
   }
 
-  /* ---------- 3D Zaeem on a rocket hoverboard ----------
-     The 3D library is large, so it only loads once the page has finished loading,
-     and never for visitors who prefer reduced motion. */
-  const surferCanvas = document.querySelector('.surfer-bg');
-  if (surferCanvas && !reduceMotion && 'IntersectionObserver' in window) {
-    const loadSurfer = () => {
-      import('./3d/surfer.js?v=20261217-7')
-        .then((m) => { window.__surfer = m.startSurfer(surferCanvas); })
-        .catch(() => surferCanvas.remove());
-    };
-    const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(loadSurfer, { timeout: 3000 }) : setTimeout(loadSurfer, 1200));
-    if (document.readyState === 'complete') whenIdle();
-    else window.addEventListener('load', whenIdle);
+  /* ---------- 3D Zaeem beside the About photo ----------
+     The 3D library is large, so it only loads when the About section is about to come into view. */
+  const aboutAvatar = document.querySelector('.about-avatar');
+  if (aboutAvatar && 'IntersectionObserver' in window) {
+    const lio = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      lio.disconnect();
+      import('./3d/about-avatar.js?v=20261217-8')
+        .then((m) => m.startAboutAvatar(aboutAvatar, { still: reduceMotion }))
+        .catch(() => aboutAvatar.remove());
+    }, { rootMargin: '400px 0px' });
+    lio.observe(aboutAvatar);
   }
 
   /* ---------- Hero: name built from particles ---------- */
